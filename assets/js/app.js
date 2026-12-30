@@ -1090,4 +1090,295 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
+  // ==========================================
+  // FOLDER MANAGEMENT - RUANG TERTIB
+  // ==========================================
+
+  const folderAddButton = document.getElementById('folderAddButton');
+  const folderFormCard = document.getElementById('folderFormCard');
+  const folderForm = document.getElementById('folderForm');
+  const folderFormTitle = document.getElementById('folderFormTitle');
+  const folderEditId = document.getElementById('folderEditId');
+  const folderName = document.getElementById('folderName');
+  const folderDescription = document.getElementById('folderDescription');
+  const folderStatus = document.getElementById('folderStatus');
+  const folderCancelButton = document.getElementById('folderCancelButton');
+  const folderSaveButton = document.getElementById('folderSaveButton');
+  const folderFormMessage = document.getElementById('folderFormMessage');
+  const folderList = document.getElementById('folderList');
+  const folderLoading = document.getElementById('folderLoading');
+  const folderEmpty = document.getElementById('folderEmpty');
+  const folderTotal = document.getElementById('folderTotal');
+  const folderSearch = document.getElementById('folderSearch');
+
+  let folderData = [];
+
+  // Reset form
+  function resetFolderForm() {
+    folderForm.reset();
+    folderEditId.value = '';
+    folderStatus.value = 'true';
+    folderFormTitle.textContent = 'Tambah Folder';
+    folderSaveButton.textContent = 'Simpan Folder';
+    folderFormMessage.textContent = '';
+    folderFormCard.hidden = true;
+  }
+
+  // Tombol tambah folder
+  if (folderAddButton) {
+    folderAddButton.addEventListener('click', () => {
+      resetFolderForm();
+      folderFormTitle.textContent = 'Tambah Folder';
+      folderFormCard.hidden = false;
+      folderName.focus();
+    });
+  }
+
+  // Tombol batal
+  if (folderCancelButton) {
+    folderCancelButton.addEventListener('click', resetFolderForm);
+  }
+
+  // Render daftar folder
+  function renderFolderList() {
+    if (!folderList) return;
+
+    const keyword = (folderSearch?.value || '').toLowerCase().trim();
+
+    const filtered = folderData.filter(folder =>
+      (folder.name || '').toLowerCase().includes(keyword) ||
+      (folder.description || '').toLowerCase().includes(keyword)
+    );
+
+    folderList.innerHTML = '';
+    folderTotal.textContent = `${folderData.length} Folder`;
+
+    folderLoading.hidden = true;
+    folderEmpty.hidden = filtered.length !== 0;
+
+    filtered.forEach(folder => {
+      const card = document.createElement('div');
+      card.className = 'bu-item';
+
+      const info = document.createElement('div');
+      info.className = 'bu-item-info';
+
+      const icon = document.createElement('div');
+      icon.className = 'bu-item-logo';
+      icon.innerHTML = '<i data-lucide="folder"></i>';
+
+      const detail = document.createElement('div');
+
+      const name = document.createElement('strong');
+      name.textContent = folder.name;
+
+      const description = document.createElement('span');
+      description.textContent = folder.description || 'Tidak ada deskripsi';
+
+      const status = document.createElement('span');
+      status.textContent = folder.is_active ? 'Aktif' : 'Nonaktif';
+      status.className = folder.is_active
+        ? 'folder-status-active'
+        : 'folder-status-inactive';
+
+      detail.append(name, description, status);
+      info.append(icon, detail);
+
+      const actions = document.createElement('div');
+      actions.className = 'bu-item-actions';
+
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.textContent = 'Edit';
+      editButton.addEventListener('click', () => editFolder(folder));
+
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Hapus';
+      deleteButton.addEventListener('click', () => deleteFolder(folder));
+
+      actions.append(editButton, deleteButton);
+      card.append(info, actions);
+      folderList.appendChild(card);
+    });
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  }
+
+  // Ambil data folder dari Supabase
+  async function loadFolders() {
+    if (!folderList) return;
+
+    folderLoading.hidden = false;
+    folderEmpty.hidden = true;
+
+    const { data, error } = await window.rtSupabase
+      .from('folders')
+      .select('id, name, parent_id, description, created_at, is_active')
+      .order('name', { ascending: true });
+
+    folderLoading.hidden = true;
+
+    if (error) {
+      console.error('Gagal memuat folder:', error);
+      folderList.innerHTML = '';
+      folderEmpty.hidden = false;
+      folderEmpty.textContent = 'Gagal memuat folder: ' + error.message;
+      return;
+    }
+
+    folderData = data || [];
+    renderFolderList();
+  }
+
+  // Edit folder
+  function editFolder(folder) {
+    folderEditId.value = folder.id;
+    folderName.value = folder.name || '';
+    folderDescription.value = folder.description || '';
+    folderStatus.value = String(folder.is_active);
+
+    folderFormTitle.textContent = 'Edit Folder';
+    folderSaveButton.textContent = 'Simpan Perubahan';
+    folderFormMessage.textContent = '';
+    folderFormCard.hidden = false;
+
+    folderName.focus();
+    folderFormCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Simpan folder
+  if (folderForm) {
+    folderForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      const name = folderName.value.trim();
+      const description = folderDescription.value.trim();
+      const isActive = folderStatus.value === 'true';
+      const editId = folderEditId.value;
+
+      if (!name) {
+        folderFormMessage.textContent = 'Nama folder wajib diisi.';
+        return;
+      }
+
+      folderSaveButton.disabled = true;
+      folderSaveButton.textContent = 'Menyimpan...';
+      folderFormMessage.textContent = '';
+
+      const payload = {
+        name,
+        description,
+        is_active: isActive
+      };
+
+      let result;
+
+      if (editId) {
+        result = await window.rtSupabase
+          .from('folders')
+          .update(payload)
+          .eq('id', editId);
+      } else {
+        result = await window.rtSupabase
+          .from('folders')
+          .insert(payload);
+      }
+
+      folderSaveButton.disabled = false;
+      folderSaveButton.textContent = editId
+        ? 'Simpan Perubahan'
+        : 'Simpan Folder';
+
+      if (result.error) {
+        console.error('Simpan folder:', result.error);
+        folderFormMessage.textContent =
+          'Gagal menyimpan folder: ' + result.error.message;
+        return;
+      }
+
+      alert(editId ? 'Folder berhasil diperbarui.' : 'Folder berhasil ditambahkan.');
+
+      resetFolderForm();
+      await loadFolders();
+    });
+  }
+
+  // Hapus folder
+  async function deleteFolder(folder) {
+    const confirmed = confirm(
+      `Yakin ingin menghapus folder "${folder.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    // Periksa apakah folder masih memiliki subfolder
+    const { count: childCount, error: childError } =
+      await window.rtSupabase
+        .from('folders')
+        .select('id', { count: 'exact', head: true })
+        .eq('parent_id', folder.id);
+
+    if (childError) {
+      alert('Tidak dapat memeriksa subfolder: ' + childError.message);
+      return;
+    }
+
+    if (childCount > 0) {
+      alert('Folder tidak dapat dihapus karena masih memiliki subfolder.');
+      return;
+    }
+
+    // Periksa apakah folder masih digunakan dokumen
+    const { count: documentCount, error: documentError } =
+      await window.rtSupabase
+        .from('documents')
+        .select('id', { count: 'exact', head: true })
+        .eq('folder_id', folder.id);
+
+    if (documentError) {
+      alert('Tidak dapat memeriksa dokumen: ' + documentError.message);
+      return;
+    }
+
+    if (documentCount > 0) {
+      alert(
+        'Folder tidak dapat dihapus karena masih digunakan oleh ' +
+        documentCount + ' dokumen. Silakan pindahkan dokumen terlebih dahulu.'
+      );
+      return;
+    }
+
+    const { error } = await window.rtSupabase
+      .from('folders')
+      .delete()
+      .eq('id', folder.id);
+
+    if (error) {
+      console.error('Hapus folder:', error);
+      alert('Gagal menghapus folder: ' + error.message);
+      return;
+    }
+
+    alert('Folder berhasil dihapus.');
+    await loadFolders();
+  }
+
+  // Pencarian folder
+  if (folderSearch) {
+    folderSearch.addEventListener('input', renderFolderList);
+  }
+
+  // Muat data ketika halaman Folder Management dibuka
+  document.querySelectorAll('.nav-link[data-page="folder-management"]')
+    .forEach(link => {
+      link.addEventListener('click', loadFolders);
+    });
+
+  // ==========================================
+  // END FOLDER MANAGEMENT
+  // ==========================================
+
 });
