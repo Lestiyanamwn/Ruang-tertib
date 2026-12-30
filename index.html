@@ -408,13 +408,89 @@
   </div>
 
 </section>
-        <section class="page-section placeholder-page" id="page-folder-management">
-          <p class="eyebrow">MANAGEMENT</p>
-          <h1>Folder Management</h1>
-          <p>Atur kategori dan folder penyimpanan dokumen.</p>
-          <div class="coming-card"><i data-lucide="folder-cog"></i><strong>Folder Management</strong><span>Pengaturan folder akan dibangun berikutnya.</span></div>
-        </section>
+        
+<section class="page-section" id="page-folder-management">
+  <p class="eyebrow">MANAGEMENT</p>
 
+  <div class="bu-page-header">
+    <div>
+      <h1>Folder Management</h1>
+      <p>Atur kategori dan folder penyimpanan dokumen.</p>
+    </div>
+
+    <button type="button" id="folderAddButton" class="btn-primary">
+      <i data-lucide="plus"></i>
+      Tambah Folder
+    </button>
+  </div>
+
+  <!-- FORM TAMBAH / EDIT -->
+  <div class="bu-form-card" id="folderFormCard" hidden>
+    <h3 id="folderFormTitle">Tambah Folder</h3>
+
+    <form id="folderForm">
+      <input type="hidden" id="folderEditId">
+
+      <label for="folderName">Nama Folder</label>
+      <input
+        type="text"
+        id="folderName"
+        placeholder="Contoh: BA Cycle Count"
+        required
+      >
+
+      <label for="folderDescription">Deskripsi Folder</label>
+      <textarea
+        id="folderDescription"
+        placeholder="Keterangan folder (opsional)"
+        rows="3"
+      ></textarea>
+
+      <label for="folderStatus">Status Folder</label>
+      <select id="folderStatus">
+        <option value="true">Aktif</option>
+        <option value="false">Nonaktif</option>
+      </select>
+
+      <div class="bu-form-actions">
+        <button type="button" id="folderCancelButton">
+          Batal
+        </button>
+
+        <button type="submit" id="folderSaveButton" class="btn-primary">
+          Simpan Folder
+        </button>
+      </div>
+
+      <p id="folderFormMessage"></p>
+    </form>
+  </div>
+
+  <!-- DAFTAR FOLDER -->
+  <div class="bu-list-card">
+    <div class="bu-list-heading">
+      <div>
+        <h3>Daftar Folder</h3>
+        <p>Daftar kategori penyimpanan dokumen Ruang-Tertib.</p>
+      </div>
+
+      <span id="folderTotal">0 Folder</span>
+    </div>
+
+    <input
+      type="search"
+      id="folderSearch"
+      placeholder="Cari nama folder..."
+    >
+
+    <div id="folderLoading">Memuat data folder...</div>
+    <div id="folderList" class="bu-list"></div>
+
+    <div id="folderEmpty" hidden>
+      Belum ada folder. Silakan tambahkan folder baru.
+    </div>
+  </div>
+</section>
         <section class="page-section placeholder-page" id="page-settings">
           <p class="eyebrow">MANAGEMENT</p>
           <h1>Settings</h1>
