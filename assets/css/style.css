@@ -1,4 +1,10 @@
 
+/* =====================================================
+   RUANG-TERTIB
+   Document Management System
+   Theme: Warm Ivory & Burgundy
+===================================================== */
+
 :root {
   --ivory: #F8F6F3;
   --beige: #E9E2DC;
@@ -19,11 +25,16 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: "DM Sans", sans-serif;
   background: var(--ivory);
   color: var(--charcoal);
   font-size: 14px;
+  min-height: 100vh;
 }
 
 button, a {
@@ -34,11 +45,11 @@ button {
   cursor: pointer;
 }
 
+/* ================= SIDEBAR ================= */
+
 .app-layout {
   min-height: 100vh;
 }
-
-/* SIDEBAR */
 
 .sidebar {
   width: 258px;
@@ -130,6 +141,7 @@ button {
   width: 18px;
   height: 18px;
   stroke-width: 1.8;
+  flex-shrink: 0;
 }
 
 .nav-link:hover {
@@ -187,7 +199,7 @@ button {
   display: none;
 }
 
-/* MAIN */
+/* ================= MAIN AREA ================= */
 
 .main-area {
   min-height: 100vh;
@@ -197,7 +209,7 @@ button {
 .topbar {
   height: 70px;
   padding: 0 38px;
-  background: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.96);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -270,6 +282,8 @@ button {
   display: block;
 }
 
+/* ================= WELCOME ================= */
+
 .welcome-section {
   display: flex;
   justify-content: space-between;
@@ -319,7 +333,7 @@ button {
   color: var(--burgundy);
 }
 
-/* SECTION TITLE */
+/* ================= SECTION TITLE ================= */
 
 .section-title {
   display: flex;
@@ -339,7 +353,7 @@ button {
   color: var(--muted);
 }
 
-/* STATISTICS */
+/* ================= STATISTICS ================= */
 
 .stats-grid {
   display: grid;
@@ -354,6 +368,12 @@ button {
   background: white;
   border: 1px solid var(--line);
   border-radius: 11px;
+  transition: 0.2s;
+}
+
+.stat-card:hover {
+  border-color: #DCCBC5;
+  transform: translateY(-2px);
 }
 
 .stat-top {
@@ -414,7 +434,7 @@ button {
   font-size: 10px;
 }
 
-/* CHART PANELS */
+/* ================= CHART PANELS ================= */
 
 .charts-grid {
   display: grid;
@@ -517,9 +537,17 @@ button {
   border-radius: 50%;
 }
 
-.legend-dot.pending { background: var(--amber); }
-.legend-dot.progress { background: var(--blue); }
-.legend-dot.completed { background: var(--green); }
+.legend-dot.pending {
+  background: var(--amber);
+}
+
+.legend-dot.progress {
+  background: var(--blue);
+}
+
+.legend-dot.completed {
+  background: var(--green);
+}
 
 .document-types {
   display: grid;
@@ -536,7 +564,7 @@ button {
   border-left: 2px solid var(--beige);
 }
 
-/* QUICK ACCESS */
+/* ================= QUICK ACCESS ================= */
 
 .quick-grid {
   display: grid;
@@ -597,7 +625,7 @@ button {
   color: #A99A95;
 }
 
-/* RECENT DOCUMENTS */
+/* ================= RECENT DOCUMENTS ================= */
 
 .recent-panel {
   margin-bottom: 25px;
@@ -643,7 +671,7 @@ button {
   text-align: center;
 }
 
-/* PLACEHOLDER PAGES */
+/* ================= PLACEHOLDER PAGES ================= */
 
 .placeholder-page {
   min-height: 65vh;
@@ -679,7 +707,7 @@ button {
   color: var(--muted);
 }
 
-/* FOOTER */
+/* ================= FOOTER ================= */
 
 .main-footer {
   display: flex;
@@ -691,7 +719,7 @@ button {
   font-size: 9px;
 }
 
-/* RESPONSIVE */
+/* ================= RESPONSIVE ================= */
 
 @media (max-width: 1100px) {
   .stats-grid {
