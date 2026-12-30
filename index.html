@@ -1,12 +1,353 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ruang-Tertib</title>
+  <meta name="theme-color" content="#8F2936">
+
+  <title>Ruang-Tertib | Document Management System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
+
 <body>
-  <h1>Ruang-Tertib</h1>
-  <p>Organized Documents, Simplified Workflow.</p>
+  <div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div class="brand-text">
+          <h2>Ruang-Tertib</h2>
+          <span>Document Management</span>
+        </div>
+        <button class="close-sidebar" id="closeSidebar" aria-label="Tutup menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-content">
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav class="navigation">
+          <a href="#dashboard" class="nav-link active" data-page="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="#generate-ba" class="nav-link" data-page="generate-ba">
+            <i data-lucide="file-plus-2"></i>
+            <span>Generate BA</span>
+          </a>
+
+          <a href="#external-upload" class="nav-link" data-page="external-upload">
+            <i data-lucide="file-up"></i>
+            <span>External Upload</span>
+          </a>
+
+          <a href="#document-library" class="nav-link" data-page="document-library">
+            <i data-lucide="library"></i>
+            <span>Document Library</span>
+          </a>
+
+          <a href="#signature-center" class="nav-link" data-page="signature-center">
+            <i data-lucide="pen-line"></i>
+            <span>Signature Center</span>
+          </a>
+        </nav>
+
+        <p class="nav-heading management-heading">MANAGEMENT</p>
+
+        <nav class="navigation">
+          <a href="#business-unit" class="nav-link" data-page="business-unit">
+            <i data-lucide="building-2"></i>
+            <span>Business Unit</span>
+          </a>
+
+          <a href="#folder-management" class="nav-link" data-page="folder-management">
+            <i data-lucide="folder-cog"></i>
+            <span>Folder Management</span>
+          </a>
+
+          <a href="#settings" class="nav-link" data-page="settings">
+            <i data-lucide="settings-2"></i>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="footer-icon">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div>
+          <strong>Ruang-Tertib</strong>
+          <span>Organized Documents,<br>Simplified Workflow.</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">
+            <i data-lucide="menu"></i>
+          </button>
+
+          <div class="breadcrumb">
+            <span>Workspace</span>
+            <i data-lucide="chevron-right"></i>
+            <strong id="breadcrumbTitle">Dashboard</strong>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="system-status">
+            <span class="status-dot"></span>
+            Workspace
+          </div>
+          <div class="profile-avatar">RT</div>
+        </div>
+      </header>
+
+      <div class="page-container">
+
+        <section class="page-section active" id="page-dashboard">
+          <div class="welcome-section">
+            <div>
+              <p class="eyebrow">DOCUMENT WORKSPACE</p>
+              <h1>Dashboard</h1>
+              <p class="welcome-description">
+                Pantau dan kelola seluruh aktivitas dokumen dalam satu tempat.
+              </p>
+            </div>
+            <div class="date-display">
+              <i data-lucide="calendar-days"></i>
+              <span id="currentDate">Memuat tanggal...</span>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <div>
+              <h2>Overview</h2>
+              <p>Ringkasan aktivitas dokumen Ruang-Tertib.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon burgundy">
+                  <i data-lucide="files"></i>
+                </div>
+                <span class="stat-label">ALL DOCUMENTS</span>
+              </div>
+              <div class="stat-number">—</div>
+              <p>Total dokumen tersimpan</p>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon amber">
+                  <i data-lucide="clock-3"></i>
+                </div>
+                <span class="stat-label">PENDING</span>
+              </div>
+              <div class="stat-number">—</div>
+              <p>Menunggu tanda tangan</p>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon blue">
+                  <i data-lucide="pen-tool"></i>
+                </div>
+                <span class="stat-label">IN PROGRESS</span>
+              </div>
+              <div class="stat-number">—</div>
+              <p>Sebagian telah ditandatangani</p>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <div class="stat-icon green">
+                  <i data-lucide="badge-check"></i>
+                </div>
+                <span class="stat-label">COMPLETED</span>
+              </div>
+              <div class="stat-number">—</div>
+              <p>Dokumen selesai ditandatangani</p>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Signature Progress</h3>
+                  <p>Progres status tanda tangan dokumen.</p>
+                </div>
+                <span class="panel-icon"><i data-lucide="chart-pie"></i></span>
+              </div>
+
+              <div class="empty-chart">
+                <div class="empty-chart-icon">
+                  <i data-lucide="pie-chart"></i>
+                </div>
+                <strong>Belum ada data</strong>
+                <span>Grafik akan muncul setelah data dokumen tersedia.</span>
+              </div>
+
+              <div class="legend">
+                <span><i class="legend-dot pending"></i>Belum ditandatangani</span>
+                <span><i class="legend-dot progress"></i>Sebagian ditandatangani</span>
+                <span><i class="legend-dot completed"></i>Sudah selesai</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Documents by Type</h3>
+                  <p>Jumlah dokumen berdasarkan jenis BA.</p>
+                </div>
+                <span class="panel-icon"><i data-lucide="chart-column"></i></span>
+              </div>
+
+              <div class="empty-chart bar-empty">
+                <div class="empty-chart-icon">
+                  <i data-lucide="chart-no-axes-column-increasing"></i>
+                </div>
+                <strong>Belum ada data</strong>
+                <span>Grafik akan muncul setelah dokumen tersimpan.</span>
+              </div>
+
+              <div class="document-types">
+                <span>BA Cycle Count</span>
+                <span>BA KPI</span>
+                <span>BA Salah Jual Rugi</span>
+                <span>External PDF</span>
+              </div>
+            </article>
+          </div>
+
+          <section class="quick-access-section">
+            <div class="section-title">
+              <div>
+                <h2>Quick Access</h2>
+                <p>Akses cepat ke aktivitas utama.</p>
+              </div>
+            </div>
+
+            <div class="quick-grid">
+              <button class="quick-card" data-go="generate-ba">
+                <div class="quick-icon">
+                  <i data-lucide="file-plus-2"></i>
+                </div>
+                <div>
+                  <strong>Generate BA</strong>
+                  <span>Buat berita acara baru</span>
+                </div>
+                <i data-lucide="arrow-up-right" class="quick-arrow"></i>
+              </button>
+
+              <button class="quick-card" data-go="external-upload">
+                <div class="quick-icon">
+                  <i data-lucide="file-up"></i>
+                </div>
+                <div>
+                  <strong>Upload External PDF</strong>
+                  <span>Simpan dokumen dari luar</span>
+                </div>
+                <i data-lucide="arrow-up-right" class="quick-arrow"></i>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel recent-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Recent Documents</h3>
+                <p>Dokumen terbaru yang tersimpan.</p>
+              </div>
+              <button class="text-button" data-go="document-library">
+                View Library <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+
+            <div class="empty-records">
+              <i data-lucide="folder-open"></i>
+              <strong>Belum ada dokumen</strong>
+              <span>Dokumen yang dibuat atau diunggah akan muncul di sini.</span>
+            </div>
+          </section>
+        </section>
+
+        <section class="page-section placeholder-page" id="page-generate-ba">
+          <p class="eyebrow">WORKSPACE</p>
+          <h1>Generate BA</h1>
+          <p>Buat berita acara menggunakan template yang sudah disediakan.</p>
+          <div class="coming-card"><i data-lucide="file-plus-2"></i><strong>Generator BA</strong><span>BA Cycle Count, BA KPI, dan BA Salah Jual Rugi akan dibangun di tahap berikutnya.</span></div>
+        </section>
+
+        <section class="page-section placeholder-page" id="page-external-upload">
+          <p class="eyebrow">WORKSPACE</p>
+          <h1>External Upload</h1>
+          <p>Unggah dan kelola dokumen PDF dari luar generator.</p>
+          <div class="coming-card"><i data-lucide="file-up"></i><strong>External PDF</strong><span>Fitur upload dan pengaturan area tanda tangan akan dibangun berikutnya.</span></div>
+        </section>
+
+        <section class="page-section placeholder-page" id="page-document-library">
+          <p class="eyebrow">WORKSPACE</p>
+          <h1>Document Library</h1>
+          <p>Temukan dan kelola seluruh dokumen yang tersimpan.</p>
+          <div class="coming-card"><i data-lucide="library"></i><strong>Document Library</strong><span>Daftar dokumen dan fitur pencarian akan tersedia di tahap berikutnya.</span></div>
+        </section>
+
+        <section class="page-section placeholder-page" id="page-signature-center">
+          <p class="eyebrow">WORKSPACE</p>
+          <h1>Signature Center</h1>
+          <p>Pantau proses tanda tangan seluruh dokumen.</p>
+          <div class="coming-card"><i data-lucide="pen-line"></i><strong>Signature Center</strong><span>Monitoring tanda tangan akan dibangun di tahap berikutnya.</span></div>
+        </section>
+
+        <section class="page-section placeholder-page" id="page-business-unit">
+          <p class="eyebrow">MANAGEMENT</p>
+          <h1>Business Unit</h1>
+          <p>Kelola identitas dan logo Business Unit.</p>
+          <div class="coming-card"><i data-lucide="building-2"></i><strong>Business Unit Management</strong><span>Pengelolaan logo dan informasi BU akan dibangun berikutnya.</span></div>
+        </section>
+
+        <section class="page-section placeholder-page" id="page-folder-management">
+          <p class="eyebrow">MANAGEMENT</p>
+          <h1>Folder Management</h1>
+          <p>Atur kategori dan folder penyimpanan dokumen.</p>
+          <div class="coming-card"><i data-lucide="folder-cog"></i><strong>Folder Management</strong><span>Pengaturan folder akan dibangun berikutnya.</span></div>
+        </section>
+
+        <section class="page-section placeholder-page" id="page-settings">
+          <p class="eyebrow">MANAGEMENT</p>
+          <h1>Settings</h1>
+          <p>Pengaturan aplikasi Ruang-Tertib.</p>
+          <div class="coming-card"><i data-lucide="settings-2"></i><strong>Application Settings</strong><span>Pengaturan aplikasi akan dibangun berikutnya.</span></div>
+        </section>
+
+        <footer class="main-footer">
+          <span>© 2026 Ruang-Tertib</span>
+          <span>Organized Documents, Simplified Workflow.</span>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/app.js"></script>
 </body>
 </html>
