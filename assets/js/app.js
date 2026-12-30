@@ -546,4 +546,548 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   });
 
+  // ==========================================
+  // 14. BUSINESS UNIT MANAGEMENT
+  // ==========================================
+
+  const buList = document.getElementById("buList");
+  const buLoading = document.getElementById("buLoading");
+  const buEmpty = document.getElementById("buEmpty");
+  const buTotal = document.getElementById("buTotal");
+  const buForm = document.getElementById("buForm");
+  const buFormCard = document.getElementById("buFormCard");
+  const buFormTitle = document.getElementById("buFormTitle");
+  const buFormMessage = document.getElementById("buFormMessage");
+  const buName = document.getElementById("buName");
+  const buLogo = document.getElementById("buLogo");
+  const buLogoPreview = document.getElementById("buLogoPreview");
+  const buEditId = document.getElementById("buEditId");
+  const buSaveButton = document.getElementById("buSaveButton");
+
+  let currentBusinessUnits = [];
+
+  // Tambahkan style khusus Business Unit
+  const buStyle = document.createElement("style");
+
+  buStyle.textContent = `
+    .bu-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .bu-page-header h1 {
+      margin-bottom: 6px;
+    }
+
+    .bu-page-header p,
+    .bu-list-heading p {
+      color: #8b777c;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .bu-form-card,
+    .bu-list-card {
+      background: white;
+      border: 1px solid #E9E2DC;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .bu-form-card h3,
+    .bu-list-heading h3 {
+      margin: 0 0 8px;
+      color: #352D2D;
+    }
+
+    .bu-form-card label {
+      display: block;
+      margin: 18px 0 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #352D2D;
+    }
+
+    .bu-form-card input[type="text"],
+    .bu-form-card input[type="file"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #E9E2DC;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .bu-logo-preview {
+      margin-top: 12px;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #E9E2DC;
+      border-radius: 8px;
+      padding: 12px;
+      color: #8b777c;
+      font-size: 12px;
+    }
+
+    .bu-logo-preview img {
+      max-width: 180px;
+      max-height: 90px;
+      object-fit: contain;
+    }
+
+    .bu-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .bu-form-actions button,
+    .bu-action-button {
+      padding: 10px 14px;
+      border: 1px solid #E9E2DC;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .bu-list-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    #buTotal {
+      color: #8b777c;
+      font-size: 12px;
+    }
+
+    .bu-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .bu-item {
+      border: 1px solid #E9E2DC;
+      border-radius: 10px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .bu-item-logo {
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      background: #F8F6F3;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .bu-item-logo img {
+      max-width: 100%;
+      max-height: 75px;
+      object-fit: contain;
+    }
+
+    .bu-item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #352D2D;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .bu-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bu-item-actions button {
+      flex: 1;
+    }
+
+    .bu-action-delete {
+      color: #8F2936;
+    }
+
+    .bu-message-error {
+      color: #8F2936;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .bu-message-success {
+      color: #26734D;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .bu-form-card,
+      .bu-list-card {
+        padding: 16px;
+      }
+    }
+  `;
+
+  document.head.appendChild(buStyle);
+
+  // Buka form tambah BU
+  const buAddButton = document.getElementById("buAddButton");
+
+  if (buAddButton) {
+    buAddButton.addEventListener("click", function () {
+      resetBuForm();
+      buFormTitle.textContent = "Tambah Business Unit";
+      buSaveButton.textContent = "Simpan Business Unit";
+      buFormCard.hidden = false;
+      buFormCard.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  // Tutup form
+  const buCancelButton = document.getElementById("buCancelButton");
+
+  if (buCancelButton) {
+    buCancelButton.addEventListener("click", resetBuForm);
+  }
+
+  function resetBuForm() {
+    if (!buForm) return;
+
+    buForm.reset();
+    buEditId.value = "";
+    buFormCard.hidden = true;
+    buFormMessage.textContent = "";
+    buLogoPreview.textContent = "Logo belum dipilih";
+    buLogoPreview.replaceChildren();
+  }
+
+  // Preview logo yang dipilih
+  if (buLogo) {
+    buLogo.addEventListener("change", function () {
+      const file = buLogo.files[0];
+
+      buLogoPreview.replaceChildren();
+
+      if (!file) {
+        buLogoPreview.textContent = "Logo belum dipilih";
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        buLogoPreview.textContent = "File harus berupa gambar.";
+        buLogo.value = "";
+        return;
+      }
+
+      const image = document.createElement("img");
+      image.src = URL.createObjectURL(file);
+      image.alt = "Preview logo BU";
+
+      buLogoPreview.appendChild(image);
+    });
+  }
+
+  // Membuat URL sementara untuk logo private
+  async function getBuLogoUrl(path) {
+    if (!path) return "";
+
+    const { data, error } = await db.storage
+      .from("logos")
+      .createSignedUrl(path, 3600);
+
+    if (error) {
+      console.error("Gagal membuat URL logo:", error);
+      return "";
+    }
+
+    return data.signedUrl;
+  }
+
+  // Memuat daftar BU dari database
+  async function loadBusinessUnits() {
+    if (!buList) return;
+
+    buLoading.hidden = false;
+    buList.replaceChildren();
+    buEmpty.hidden = true;
+
+    const { data, error } = await db
+      .from("business_units")
+      .select("id, name, logo_url, is_active, created_at")
+      .order("name", { ascending: true });
+
+    buLoading.hidden = true;
+
+    if (error) {
+      buList.textContent = "Gagal memuat data: " + error.message;
+      console.error("Business Unit:", error);
+      return;
+    }
+
+    currentBusinessUnits = data || [];
+
+    buTotal.textContent =
+      currentBusinessUnits.length + " Business Unit";
+
+    buEmpty.hidden = currentBusinessUnits.length !== 0;
+
+    for (const item of currentBusinessUnits) {
+      const card = document.createElement("div");
+      card.className = "bu-item";
+
+      const logoBox = document.createElement("div");
+      logoBox.className = "bu-item-logo";
+
+      if (item.logo_url) {
+        const logoUrl = await getBuLogoUrl(item.logo_url);
+
+        if (logoUrl) {
+          const image = document.createElement("img");
+          image.src = logoUrl;
+          image.alt = "Logo " + item.name;
+          logoBox.appendChild(image);
+        } else {
+          logoBox.textContent = "Logo tidak tersedia";
+        }
+      } else {
+        logoBox.textContent = "Belum ada logo";
+      }
+
+      const name = document.createElement("div");
+      name.className = "bu-item-name";
+      name.textContent = item.name;
+
+      const actions = document.createElement("div");
+      actions.className = "bu-item-actions";
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "bu-action-button";
+      editButton.textContent = "Edit";
+
+      editButton.addEventListener("click", function () {
+        editBusinessUnit(item);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className =
+        "bu-action-button bu-action-delete";
+      deleteButton.textContent = "Hapus";
+
+      deleteButton.addEventListener("click", function () {
+        deleteBusinessUnit(item);
+      });
+
+      actions.append(editButton, deleteButton);
+      card.append(logoBox, name, actions);
+      buList.appendChild(card);
+    }
+  }
+
+  // Isi form untuk mengedit BU
+  function editBusinessUnit(item) {
+    resetBuForm();
+
+    buEditId.value = item.id;
+    buName.value = item.name;
+
+    buFormTitle.textContent = "Edit Business Unit";
+    buSaveButton.textContent = "Simpan Perubahan";
+
+    buLogoPreview.textContent = item.logo_url
+      ? "Logo saat ini akan dipertahankan jika tidak memilih file baru."
+      : "Belum ada logo.";
+
+    buFormCard.hidden = false;
+    buFormCard.scrollIntoView({ behavior: "smooth" });
+  }
+
+  // Simpan BU baru atau perubahan BU
+  if (buForm) {
+    buForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const name = buName.value.trim();
+      const editId = buEditId.value;
+      const file = buLogo.files[0];
+
+      if (!name) {
+        buFormMessage.textContent = "Nama BU wajib diisi.";
+        return;
+      }
+
+      if (file && !file.type.startsWith("image/")) {
+        buFormMessage.textContent = "File logo harus berupa gambar.";
+        return;
+      }
+
+      if (file && file.size > 2 * 1024 * 1024) {
+        buFormMessage.textContent =
+          "Ukuran logo maksimal 2 MB.";
+        return;
+      }
+
+      buSaveButton.disabled = true;
+      buSaveButton.textContent = "Menyimpan...";
+      buFormMessage.textContent = "";
+
+      let uploadedPath = null;
+
+      try {
+        const oldItem = editId
+          ? currentBusinessUnits.find(function (item) {
+              return String(item.id) === String(editId);
+            })
+          : null;
+
+        let logoPath = oldItem ? oldItem.logo_url : null;
+
+        // Upload logo baru jika dipilih
+        if (file) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const uniqueId = crypto.randomUUID();
+
+          uploadedPath = uniqueId + "-" + safeName;
+
+          const { error: uploadError } = await db.storage
+            .from("logos")
+            .upload(uploadedPath, file, {
+              cacheControl: "3600",
+              upsert: false,
+              contentType: file.type
+            });
+
+          if (uploadError) throw uploadError;
+
+          logoPath = uploadedPath;
+        }
+
+        let result;
+
+        if (editId) {
+          result = await db
+            .from("business_units")
+            .update({
+              name: name,
+              logo_url: logoPath
+            })
+            .eq("id", editId);
+        } else {
+          result = await db
+            .from("business_units")
+            .insert({
+              name: name,
+              logo_url: logoPath,
+              is_active: true
+            });
+        }
+
+        if (result.error) throw result.error;
+
+        // Hapus logo lama setelah perubahan database berhasil
+        if (
+          editId &&
+          file &&
+          oldItem &&
+          oldItem.logo_url
+        ) {
+          const { error: removeError } = await db.storage
+            .from("logos")
+            .remove([oldItem.logo_url]);
+
+          if (removeError) {
+            console.warn("Logo lama belum terhapus:", removeError);
+          }
+        }
+
+        resetBuForm();
+        await loadBusinessUnits();
+
+      } catch (error) {
+
+        // Bersihkan upload baru jika penyimpanan database gagal
+        if (uploadedPath) {
+          await db.storage
+            .from("logos")
+            .remove([uploadedPath]);
+        }
+
+        buFormMessage.textContent =
+          "Gagal menyimpan: " + error.message;
+
+        console.error("Simpan BU:", error);
+
+      } finally {
+        buSaveButton.disabled = false;
+        buSaveButton.textContent = buEditId.value
+          ? "Simpan Perubahan"
+          : "Simpan Business Unit";
+      }
+    });
+  }
+
+  // Hapus BU
+  async function deleteBusinessUnit(item) {
+    const confirmed = confirm(
+      'Hapus Business Unit "' + item.name + '"?'
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await db
+      .from("business_units")
+      .delete()
+      .eq("id", item.id);
+
+    if (error) {
+      alert(
+        "Gagal menghapus BU. Mungkin BU sudah digunakan oleh dokumen.\n\n" +
+        error.message
+      );
+
+      console.error("Hapus BU:", error);
+      return;
+    }
+
+    if (item.logo_url) {
+      const { error: removeError } = await db.storage
+        .from("logos")
+        .remove([item.logo_url]);
+
+      if (removeError) {
+        console.warn("Logo tidak berhasil dihapus:", removeError);
+      }
+    }
+
+    await loadBusinessUnits();
+  }
+
+  // Muat data saat menu Business Unit dibuka
+  const buNavLink = document.querySelector(
+    '.nav-link[data-page="business-unit"]'
+  );
+
+  if (buNavLink) {
+    buNavLink.addEventListener("click", function () {
+      loadBusinessUnits();
+    });
+  }
+
 });
