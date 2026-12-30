@@ -423,6 +423,151 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   // ==========================================
+  // 10A. PENGATURAN TEMPLATE BA CYCLE COUNT
+  // ==========================================
+
+  const ccOpeningText = document.getElementById("ccOpeningText");
+  const ccTransitionText = document.getElementById("ccTransitionText");
+  const ccClosingText = document.getElementById("ccClosingText");
+  const ccSaveButton = document.getElementById("saveCycleCountTemplate");
+  const ccTemplateMessage = document.getElementById("ccTemplateMessage");
+
+  let activeTemplateRole = null;
+  let activeTemplateUserId = null;
+
+  // Memuat template dari Supabase
+  async function loadCycleCountTemplate(role, userId) {
+
+    activeTemplateRole = role;
+    activeTemplateUserId = userId;
+
+    // Pastikan elemen Settings tersedia
+    if (
+      !ccOpeningText ||
+      !ccTransitionText ||
+      !ccClosingText ||
+      !ccSaveButton
+    ) return;
+
+    const isAdmin = role === "admin";
+
+    // Hanya Admin yang dapat mengedit
+    ccOpeningText.readOnly = !isAdmin;
+    ccTransitionText.readOnly = !isAdmin;
+    ccClosingText.readOnly = !isAdmin;
+    ccSaveButton.hidden = !isAdmin;
+
+    if (ccTemplateMessage) {
+      ccTemplateMessage.textContent = "Memuat template...";
+    }
+
+    const { data, error } = await db
+      .from("ba_templates")
+      .select("opening_text, transition_text, closing_text")
+      .eq("template_code", "cycle_count")
+      .maybeSingle();
+
+    if (error) {
+      console.error("Gagal memuat template Cycle Count:", error);
+
+      if (ccTemplateMessage) {
+        ccTemplateMessage.textContent =
+          "Gagal memuat template: " + error.message;
+      }
+
+      return;
+    }
+
+    if (!data) {
+      if (ccTemplateMessage) {
+        ccTemplateMessage.textContent =
+          "Template Cycle Count belum tersedia.";
+      }
+
+      return;
+    }
+
+    ccOpeningText.value = data.opening_text || "";
+    ccTransitionText.value = data.transition_text || "";
+    ccClosingText.value = data.closing_text || "";
+
+    if (ccTemplateMessage) {
+      ccTemplateMessage.textContent = isAdmin
+        ? "Template berhasil dimuat. Kamu dapat mengubah teks."
+        : "Template berhasil dimuat. Mode hanya baca.";
+    }
+  }
+
+  // Simpan perubahan template oleh Admin
+  if (ccSaveButton) {
+
+    ccSaveButton.addEventListener("click", async function () {
+
+      if (activeTemplateRole !== "admin") {
+        alert("Hanya Admin yang dapat mengubah template.");
+        return;
+      }
+
+      const openingText = ccOpeningText.value.trim();
+      const transitionText = ccTransitionText.value.trim();
+      const closingText = ccClosingText.value.trim();
+
+      if (!openingText || !transitionText || !closingText) {
+        if (ccTemplateMessage) {
+          ccTemplateMessage.textContent =
+            "Semua kolom teks wajib diisi.";
+        }
+
+        return;
+      }
+
+      ccSaveButton.disabled = true;
+      ccSaveButton.textContent = "Menyimpan...";
+
+      if (ccTemplateMessage) {
+        ccTemplateMessage.textContent = "";
+      }
+
+      try {
+
+        const { error } = await db
+          .from("ba_templates")
+          .update({
+            opening_text: openingText,
+            transition_text: transitionText,
+            closing_text: closingText,
+            updated_at: new Date().toISOString(),
+            updated_by: activeTemplateUserId
+          })
+          .eq("template_code", "cycle_count");
+
+        if (error) throw error;
+
+        if (ccTemplateMessage) {
+          ccTemplateMessage.textContent =
+            "Template BA Cycle Count berhasil disimpan.";
+        }
+
+      } catch (error) {
+
+        console.error("Simpan template Cycle Count:", error);
+
+        if (ccTemplateMessage) {
+          ccTemplateMessage.textContent =
+            "Gagal menyimpan template: " + error.message;
+        }
+
+      } finally {
+
+        ccSaveButton.disabled = false;
+        ccSaveButton.textContent = "Simpan Perubahan";
+
+      }
+
+    });
+
+  }
+  // ==========================================
   // 10. TAMPILKAN APLIKASI SETELAH LOGIN
   // ==========================================
 
@@ -435,6 +580,9 @@ document.addEventListener("DOMContentLoaded", async function () {
       const allowedPages = applyRolePermissions(profile.role);
 
       setupUserInfo(user, profile);
+      await loadCycleCountTemplate(profile.role, user.id);
+
+      loginScreen.style.display = "none";
 
       loginScreen.style.display = "none";
 
