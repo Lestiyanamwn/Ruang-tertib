@@ -491,13 +491,55 @@
     </div>
   </div>
 </section>
-        <section class="page-section placeholder-page" id="page-settings">
-          <p class="eyebrow">MANAGEMENT</p>
-          <h1>Settings</h1>
-          <p>Pengaturan aplikasi Ruang-Tertib.</p>
-          <div class="coming-card"><i data-lucide="settings-2"></i><strong>Application Settings</strong><span>Pengaturan aplikasi akan dibangun berikutnya.</span></div>
-        </section>
+        
+<section class="page-section" id="page-settings">
+  <p class="eyebrow">MANAGEMENT</p>
+  <h1>Settings</h1>
+  <p>Pengaturan template dan teks dokumen Ruang-Tertib.</p>
 
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Template BA Cycle Count</h2>
+        <p class="muted">
+          Atur kalimat yang akan digunakan pada dokumen
+          Berita Acara Cycle Count.
+        </p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ccOpeningText">Kalimat Pembuka</label>
+      <textarea id="ccOpeningText" rows="3"
+        placeholder="Masukkan kalimat pembuka..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="ccTransitionText">Kalimat Penyambung</label>
+      <textarea id="ccTransitionText" rows="3"
+        placeholder="Masukkan kalimat penyambung..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="ccClosingText">Kalimat Penutup</label>
+      <textarea id="ccClosingText" rows="3"
+        placeholder="Masukkan kalimat penutup..."></textarea>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="saveCycleCountTemplate">
+        Simpan Perubahan
+      </button>
+      <span id="ccTemplateMessage" class="note"></span>
+    </div>
+
+    <p class="note">
+      Perubahan template hanya dapat dilakukan oleh Admin.
+      Template yang sudah tersimpan akan digunakan untuk
+      pembuatan BA berikutnya.
+    </p>
+  </div>
+</section>
         <footer class="main-footer">
           <span>© 2026 Ruang-Tertib</span>
           <span>Organized Documents, Simplified Workflow.</span>
