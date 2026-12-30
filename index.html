@@ -319,13 +319,95 @@
           <div class="coming-card"><i data-lucide="pen-line"></i><strong>Signature Center</strong><span>Monitoring tanda tangan akan dibangun di tahap berikutnya.</span></div>
         </section>
 
-        <section class="page-section placeholder-page" id="page-business-unit">
-          <p class="eyebrow">MANAGEMENT</p>
-          <h1>Business Unit</h1>
-          <p>Kelola identitas dan logo Business Unit.</p>
-          <div class="coming-card"><i data-lucide="building-2"></i><strong>Business Unit Management</strong><span>Pengelolaan logo dan informasi BU akan dibangun berikutnya.</span></div>
-        </section>
+        
+<section class="page-section" id="page-business-unit">
 
+  <p class="eyebrow">MANAGEMENT</p>
+
+  <div class="bu-page-header">
+    <div>
+      <h1>Business Unit</h1>
+      <p>Kelola identitas dan logo Business Unit.</p>
+    </div>
+
+    <button type="button" id="buAddButton" class="btn-primary">
+      <i data-lucide="plus"></i>
+      Tambah Business Unit
+    </button>
+  </div>
+
+  <!-- FORM TAMBAH / EDIT BU -->
+  <div class="bu-form-card" id="buFormCard" hidden>
+
+    <h3 id="buFormTitle">Tambah Business Unit</h3>
+
+    <form id="buForm">
+
+      <input type="hidden" id="buEditId">
+
+      <label for="buName">Nama Business Unit</label>
+      <input
+        type="text"
+        id="buName"
+        placeholder="Contoh: Selma"
+        required
+      >
+
+      <label for="buLogo">Logo Business Unit</label>
+      <input
+        type="file"
+        id="buLogo"
+        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+      >
+
+      <div id="buLogoPreview" class="bu-logo-preview">
+        Logo belum dipilih
+      </div>
+
+      <div class="bu-form-actions">
+        <button type="button" id="buCancelButton">
+          Batal
+        </button>
+
+        <button type="submit" id="buSaveButton" class="btn-primary">
+          Simpan Business Unit
+        </button>
+      </div>
+
+      <p id="buFormMessage"></p>
+
+    </form>
+  </div>
+
+  <!-- DAFTAR BU -->
+  <div class="bu-list-card">
+
+    <div class="bu-list-heading">
+      <div>
+        <h3>Daftar Business Unit</h3>
+        <p>Data identitas Business Unit yang terdaftar.</p>
+      </div>
+
+      <span id="buTotal">0 Business Unit</span>
+    </div>
+
+    <div id="buLoading">
+      Memuat data Business Unit...
+    </div>
+
+    <div id="buList" class="bu-list">
+
+      <!-- Data BU dari Supabase akan ditampilkan di sini -->
+
+    </div>
+
+    <div id="buEmpty" hidden>
+      Belum ada Business Unit. Silakan tambahkan data baru.
+    </div>
+
+  </div>
+
+</section>
         <section class="page-section placeholder-page" id="page-folder-management">
           <p class="eyebrow">MANAGEMENT</p>
           <h1>Folder Management</h1>
