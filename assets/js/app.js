@@ -620,6 +620,7 @@ async function loadCycleCountBusinessUnits() {
 
 let ccWorkbook = null;
 let ccExcelData = [];
+let ccBAData = null;
 let ccSelectedWorksheet = "";
 
 const ccExcelFileInput = document.getElementById("ccExcelFile");
@@ -1217,6 +1218,46 @@ ccRenderDetailTable(
   "ITEM PLUS",
   plusItems
 );
+// Simpan seluruh data Cycle Count untuk proses Generate BA
+const selectedBU = document.getElementById("ccBusinessUnit");
+const signerCount = Number(
+  document.getElementById("ccSignerCount")?.value || 0
+);
+
+const signers = [];
+
+for (let i = 1; i <= signerCount; i++) {
+  signers.push({
+    name: document.getElementById("ccSignerName" + i)?.value.trim() || "",
+    position: document.getElementById("ccSignerPosition" + i)?.value.trim() || ""
+  });
+}
+
+ccBAData = {
+  businessUnitId: selectedBU?.value || "",
+  businessUnitName:
+    selectedBU?.selectedOptions[0]?.textContent.trim() || "",
+
+  siteCode: document.getElementById("ccSiteCode")?.value.trim() || "",
+  siteDescription:
+    document.getElementById("ccSiteDescription")?.value.trim() || "",
+
+  period: document.getElementById("ccPeriod")?.value.trim() || "",
+
+  city: document.getElementById("ccBaCity")?.value.trim() || "",
+  date: document.getElementById("ccBaDate")?.value || "",
+
+  excelData: ccExcelData.map(item => ({ ...item })),
+
+  summary: JSON.parse(JSON.stringify(summary)),
+
+  minusItems: minusItems.map(item => ({ ...item })),
+  plusItems: plusItems.map(item => ({ ...item })),
+
+  signers: signers
+};
+
+console.log("Data BA Cycle Count tersimpan:", ccBAData);
       ccShowPreviewMessage(
         "Preview berhasil. " + ccExcelData.length +
         " baris data ditemukan untuk Site " + selectedSite + "."
