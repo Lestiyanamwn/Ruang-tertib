@@ -1088,4 +1088,32 @@ button {
     width: 100%;
   }
 
+/* ==========================================
+   CYCLE COUNT - SIGNER FORM
+========================================== */
+
+.cc-signer-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.cc-signer-item {
+  padding: 18px;
+  border: 1px solid #e9e2dc;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.cc-signer-item h4 {
+  margin: 0 0 16px;
+  color: #8f2936;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cc-signer-item .generator-form-grid {
+  margin-bottom: 0;
+}
+
 }
