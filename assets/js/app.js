@@ -747,6 +747,93 @@ function ccFormatNumber(value) {
   }).format(value);
 }
 
+/* ==========================================
+   CYCLE COUNT - DETAIL PLUS & MINUS
+========================================== */
+
+function ccRenderDetailTable(containerId, title, items) {
+  const container = document.getElementById(containerId);
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  const heading = document.createElement("h4");
+  heading.textContent = title;
+  container.appendChild(heading);
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "cc-preview-table-wrapper";
+
+  const table = document.createElement("table");
+
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  [
+    "ARTIKEL",
+    "DESC",
+    "QTY",
+    "VALUE",
+    "GRAND VALUE"
+  ].forEach(function (label) {
+    const th = document.createElement("th");
+    th.textContent = label;
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  let grandTotal = 0;
+
+  items.forEach(function (item) {
+    grandTotal += item.totalValue;
+
+    const tr = document.createElement("tr");
+
+    const values = [
+      item.article,
+      item.description,
+      ccFormatNumber(item.qty),
+      ccFormatNumber(item.price),
+      ccFormatNumber(item.totalValue)
+    ];
+
+    values.forEach(function (value) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  // Baris Grand Total
+  const totalRow = document.createElement("tr");
+
+  const totalLabel = document.createElement("td");
+  totalLabel.colSpan = 4;
+  totalLabel.textContent = "GRAND TOTAL";
+
+  const totalValueCell = document.createElement("td");
+  totalValueCell.textContent = ccFormatNumber(grandTotal);
+
+  totalRow.appendChild(totalLabel);
+  totalRow.appendChild(totalValueCell);
+
+  tbody.appendChild(totalRow);
+
+  table.appendChild(tbody);
+  wrapper.appendChild(table);
+  container.appendChild(wrapper);
+
+  const count = document.createElement("p");
+  count.textContent = "Jumlah artikel: " + items.length;
+  container.appendChild(count);
+}
 function ccShowPreviewMessage(message, isError = false) {
   ccPreviewMessage.textContent = message;
   ccPreviewMessage.style.color = isError ? "#b42318" : "#276749";
@@ -1018,6 +1105,28 @@ if (enteredSiteCode !== selectedSite) {
         <p>Total artikel: ${ccExcelData.length}</p>
       `;
 
+      
+// Pisahkan data berdasarkan status
+const minusItems = ccExcelData.filter(function (item) {
+  return item.status === "Minus";
+});
+
+const plusItems = ccExcelData.filter(function (item) {
+  return item.status === "Plus";
+});
+
+// Tampilkan tabel detail
+ccRenderDetailTable(
+  "ccDetailMinus",
+  "ITEM MINUS",
+  minusItems
+);
+
+ccRenderDetailTable(
+  "ccDetailPlus",
+  "ITEM PLUS",
+  plusItems
+);
       ccShowPreviewMessage(
         "Preview berhasil. " + ccExcelData.length +
         " baris data ditemukan untuk Site " + selectedSite + "."
