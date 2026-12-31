@@ -477,6 +477,55 @@
 
   </div>
 
+<!-- 05. INFORMASI TANDA TANGAN -->
+<div class="generator-card" id="ccSignerCard">
+  <h3>05. Informasi Tanda Tangan</h3>
+
+  <p class="generator-help">
+    Lengkapi kota, tanggal, dan identitas penandatangan Berita Acara.
+  </p>
+
+  <div class="generator-form-grid">
+
+    <div class="generator-field">
+      <label for="ccBaCity">Kota Pembuatan BA</label>
+      <input
+        type="text"
+        id="ccBaCity"
+        placeholder="Contoh: Surabaya"
+        value="Surabaya"
+        required
+      >
+    </div>
+
+    <div class="generator-field">
+      <label for="ccBaDate">Tanggal Berita Acara</label>
+      <input
+        type="date"
+        id="ccBaDate"
+        required
+      >
+    </div>
+
+    <div class="generator-field">
+      <label for="ccSignerCount">Jumlah Penandatangan</label>
+      <select id="ccSignerCount">
+        <option value="2">2 Orang</option>
+        <option value="3" selected>3 Orang</option>
+        <option value="4">4 Orang</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div id="ccSignerFields" class="cc-signer-fields"></div>
+
+  <div class="generator-info">
+    Posisi tanda tangan pada dokumen akan menyesuaikan
+    jumlah penandatangan yang dipilih.
+  </div>
+</div>
+
 </section>
         <section class="page-section placeholder-page" id="page-external-upload">
           <p class="eyebrow">WORKSPACE</p>
