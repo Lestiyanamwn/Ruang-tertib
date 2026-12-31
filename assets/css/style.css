@@ -849,3 +849,243 @@ button {
     flex-direction: column;
   }
 }
+
+/* ==========================================
+   GENERATE BA - RUANG TERTIB
+========================================== */
+
+#page-generate-ba {
+  color: #352D2D;
+}
+
+#page-generate-ba > h1 {
+  margin-bottom: 8px;
+}
+
+#page-generate-ba > p:not(.eyebrow) {
+  color: #8b777c;
+  margin-bottom: 26px;
+}
+
+/* Pilihan jenis BA */
+
+#page-generate-ba .generator-type-card {
+  background: #fff;
+  border: 1px solid #E9E2DC;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 22px;
+  max-width: 100%;
+}
+
+#page-generate-ba .generator-type-card label,
+#page-generate-ba .generator-field label {
+  display: block;
+  color: #352D2D;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+#page-generate-ba .generator-type-card select {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* Heading section */
+
+#page-generate-ba .generator-section-heading {
+  margin: 30px 0 16px;
+}
+
+#page-generate-ba .generator-section-heading h2 {
+  font-size: 20px;
+  color: #352D2D;
+  margin-bottom: 6px;
+}
+
+#page-generate-ba .generator-section-heading p {
+  color: #8b777c;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Card */
+
+#page-generate-ba .generator-card {
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #E9E2DC;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+#page-generate-ba .generator-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #352D2D;
+  margin: 0 0 10px;
+}
+
+#page-generate-ba .generator-help {
+  color: #8b777c;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 22px;
+}
+
+/* Grid form */
+
+#page-generate-ba .generator-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+#page-generate-ba .generator-field {
+  min-width: 0;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+#page-generate-ba .generator-field input,
+#page-generate-ba .generator-field select,
+#page-generate-ba .generator-type-card select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #E9E2DC;
+  border-radius: 8px;
+  background: #fff;
+  color: #352D2D;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+#page-generate-ba .generator-field input:focus,
+#page-generate-ba .generator-field select:focus,
+#page-generate-ba .generator-type-card select:focus {
+  border-color: #8F2936;
+  box-shadow: 0 0 0 3px rgba(143, 41, 54, .08);
+}
+
+#page-generate-ba .generator-field small {
+  display: block;
+  color: #8b777c;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 7px;
+}
+
+/* File information */
+
+#page-generate-ba .generator-info {
+  padding: 13px 15px;
+  background: #F8F6F3;
+  border: 1px solid #E9E2DC;
+  border-radius: 8px;
+  color: #8b777c;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* Action buttons */
+
+#page-generate-ba .generator-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+#page-generate-ba .generator-actions button {
+  min-height: 42px;
+  padding: 11px 18px;
+  border: 1px solid #8F2936;
+  border-radius: 8px;
+  background: #8F2936;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+#page-generate-ba .generator-actions button:hover:not(:disabled) {
+  background: #72202B;
+}
+
+#page-generate-ba .generator-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Preview table */
+
+#page-generate-ba .cc-preview-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+  border: 1px solid #E9E2DC;
+  border-radius: 8px;
+}
+
+#page-generate-ba #ccPreviewTable {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+#page-generate-ba #ccPreviewTable th,
+#page-generate-ba #ccPreviewTable td {
+  padding: 11px 13px;
+  border-bottom: 1px solid #E9E2DC;
+  white-space: nowrap;
+}
+
+#page-generate-ba #ccPreviewTable th {
+  background: #F8F6F3;
+  color: #352D2D;
+  font-weight: 600;
+}
+
+#page-generate-ba #ccPreviewTable td {
+  color: #5f5555;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+
+  #page-generate-ba .generator-card,
+  #page-generate-ba .generator-type-card {
+    padding: 17px;
+  }
+
+  #page-generate-ba .generator-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  #page-generate-ba .generator-actions {
+    justify-content: stretch;
+  }
+
+  #page-generate-ba .generator-actions button {
+    width: 100%;
+  }
+
+}
