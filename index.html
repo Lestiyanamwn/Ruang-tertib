@@ -330,16 +330,28 @@
           </select>
         </div>
 
-        <div class="generator-field">
-          <label for="ccSite">Site</label>
-          <input
-            type="text"
-            id="ccSite"
-            placeholder="Contoh: J717 HCIR SELMA SUN EAST BANYUWANGI"
-            required
-          >
-        </div>
+        
+<div class="generator-field">
+  <label for="ccSiteCode">Kode Site</label>
+  <input
+    type="text"
+    id="ccSiteCode"
+    placeholder="Contoh: J717"
+    required
+  >
+  <small>Harus sama dengan KODE SITE pada file Excel.</small>
+</div>
 
+<div class="generator-field">
+  <label for="ccSiteDescription">Deskripsi Site</label>
+  <input
+    type="text"
+    id="ccSiteDescription"
+    placeholder="Contoh: HCIR SELMA SUN EAST BANYUWANGI"
+    required
+  >
+  <small>Digunakan pada header dokumen BA.</small>
+</div>
         <div class="generator-field">
           <label for="ccPeriod">Periode Cycle Count</label>
           <input
