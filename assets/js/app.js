@@ -707,6 +707,329 @@ if (ccWorksheetSelect) {
     if (previewCard) previewCard.hidden = true;
   });
 }
+
+/* ==========================================
+   CYCLE COUNT - PREVIEW & VALIDASI EXCEL
+========================================== */
+
+const ccExcelRangeInput = document.getElementById("ccExcelRange");
+const ccPreviewCard = document.getElementById("ccPreviewCard");
+const ccPreviewTable = document.getElementById("ccPreviewTable");
+const ccPreviewMessage = document.getElementById("ccPreviewMessage");
+const ccPreviewSummary = document.getElementById("ccPreviewSummary");
+const ccGenerateButton = document.getElementById("ccGenerateButton");
+const ccGenerateMessage = document.getElementById("ccGenerateMessage");
+
+function ccNormalizeHeader(value) {
+  return String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+}
+
+function ccNumber(value) {
+  if (typeof value === "number") return value;
+
+  if (value === "" || value === null || value === undefined) {
+    return 0;
+  }
+
+  const result = Number(
+    String(value).replace(/,/g, "").trim()
+  );
+
+  return Number.isFinite(result) ? result : NaN;
+}
+
+function ccFormatNumber(value) {
+  return new Intl.NumberFormat("id-ID", {
+    maximumFractionDigits: 2
+  }).format(value);
+}
+
+function ccShowPreviewMessage(message, isError = false) {
+  ccPreviewMessage.textContent = message;
+  ccPreviewMessage.style.color = isError ? "#b42318" : "#276749";
+}
+
+if (ccPreviewButton) {
+  ccPreviewButton.addEventListener("click", function () {
+
+    ccPreviewCard.hidden = false;
+    ccPreviewTable.querySelector("thead").innerHTML = "";
+    ccPreviewTable.querySelector("tbody").innerHTML = "";
+    ccPreviewSummary.innerHTML = "";
+
+    ccExcelData = [];
+
+    if (!ccWorkbook || !ccSelectedWorksheet) {
+      ccShowPreviewMessage(
+        "Silakan pilih file dan worksheet terlebih dahulu.",
+        true
+      );
+      return;
+    }
+
+    const rangeText = ccExcelRangeInput.value.trim();
+
+    if (!/^[A-Z]+\d+:[A-Z]+\d+$/i.test(rangeText)) {
+      ccShowPreviewMessage(
+        "Format range tidak valid. Contoh yang benar: A1:G100",
+        true
+      );
+      return;
+    }
+
+    try {
+      const worksheet = ccWorkbook.Sheets[ccSelectedWorksheet];
+
+      const rows = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        range: rangeText,
+        defval: "",
+        raw: true
+      });
+
+      if (!rows || rows.length < 2) {
+        throw new Error("Data Excel kosong atau tidak memiliki baris data.");
+      }
+
+      const headers = rows[0].map(ccNormalizeHeader);
+
+      const requiredHeaders = [
+        "KODESITE",
+        "STOCKCODE",
+        "NAME",
+        "QTY",
+        "HARGAPERPCS",
+        "TOTALVALUE",
+        "STATUS"
+      ];
+
+      const columnIndex = {};
+
+      requiredHeaders.forEach(function (header) {
+        columnIndex[header] = headers.indexOf(header);
+      });
+
+      const missingHeaders = requiredHeaders.filter(function (header) {
+        return columnIndex[header] === -1;
+      });
+
+      if (missingHeaders.length > 0) {
+        throw new Error(
+          "Kolom berikut belum ditemukan: " +
+          missingHeaders.join(", ") +
+          ". Periksa header pada baris pertama range."
+        );
+      }
+
+      const dataRows = rows.slice(1).filter(function (row) {
+        return row.some(function (cell) {
+          return String(cell).trim() !== "";
+        });
+      });
+
+      if (dataRows.length === 0) {
+        throw new Error("Tidak ada data artikel pada range tersebut.");
+      }
+
+      const siteCodes = new Set();
+
+      const summary = {
+        Plus: { sku: 0, qty: 0, value: 0 },
+        Minus: { sku: 0, qty: 0, value: 0 }
+      };
+
+      dataRows.forEach(function (row, index) {
+
+        const site = String(
+          row[columnIndex.KODESITE] || ""
+        ).trim();
+
+        const article = String(
+          row[columnIndex.STOCKCODE] || ""
+        ).trim();
+
+        const description = String(
+          row[columnIndex.NAME] || ""
+        ).trim();
+
+        const qty = ccNumber(
+          row[columnIndex.QTY]
+        );
+
+        const price = ccNumber(
+          row[columnIndex.HARGAPERPCS]
+        );
+
+        const totalValue = ccNumber(
+          row[columnIndex.TOTALVALUE]
+        );
+
+        const status = String(
+          row[columnIndex.STATUS] || ""
+        ).trim();
+
+        if (!site || !article || !status) {
+          throw new Error(
+            "Data pada baris Excel ke-" + (index + 2) +
+            " belum lengkap (Kode Site, Stock Code, atau Status)."
+          );
+        }
+
+        if (!["Plus", "Minus"].includes(status)) {
+          throw new Error(
+            "Status pada baris Excel ke-" + (index + 2) +
+            " harus Plus atau Minus."
+          );
+        }
+
+        if (
+          !Number.isFinite(qty) ||
+          !Number.isFinite(price) ||
+          !Number.isFinite(totalValue)
+        ) {
+          throw new Error(
+            "Angka QTY, HARGA PER PCS, atau TOTAL VALUE tidak valid pada baris " +
+            (index + 2) + "."
+          );
+        }
+
+        siteCodes.add(site);
+
+        const item = {
+          site: site,
+          article: article,
+          description: description,
+          qty: qty,
+          price: price,
+          totalValue: totalValue,
+          status: status
+        };
+
+        ccExcelData.push(item);
+
+        summary[status].sku += 1;
+        summary[status].qty += qty;
+        summary[status].value += totalValue;
+      });
+
+      if (siteCodes.size > 1) {
+        throw new Error(
+          "File Excel berisi lebih dari satu Kode Site. " +
+          "Gunakan satu file untuk satu Kode Site."
+        );
+      }
+
+      const selectedSite = [...siteCodes][0];
+      const inputSite = document.getElementById("ccSite");
+
+      if (inputSite && !inputSite.value.trim()) {
+        inputSite.value = selectedSite;
+      }
+
+      // Header tabel preview
+      const tableHead = ccPreviewTable.querySelector("thead");
+      const tableBody = ccPreviewTable.querySelector("tbody");
+
+      const headerRow = document.createElement("tr");
+
+      [
+        "Kode Site",
+        "Artikel",
+        "Deskripsi",
+        "Qty",
+        "Harga / PCS",
+        "Total Value",
+        "Status"
+      ].forEach(function (label) {
+        const th = document.createElement("th");
+        th.textContent = label;
+        headerRow.appendChild(th);
+      });
+
+      tableHead.appendChild(headerRow);
+
+      // Isi tabel preview
+      ccExcelData.forEach(function (item) {
+        const tr = document.createElement("tr");
+
+        [
+          item.site,
+          item.article,
+          item.description,
+          ccFormatNumber(item.qty),
+          ccFormatNumber(item.price),
+          ccFormatNumber(item.totalValue),
+          item.status
+        ].forEach(function (value) {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+
+        tableBody.appendChild(tr);
+      });
+
+      // Ringkasan Plus dan Minus
+      ccPreviewSummary.innerHTML = `
+        <h4>Ringkasan Hasil Cycle Count</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Discrepancy</th>
+              <th>SKU</th>
+              <th>Qty</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Plus</td>
+              <td>${summary.Plus.sku}</td>
+              <td>${ccFormatNumber(summary.Plus.qty)}</td>
+              <td>${ccFormatNumber(summary.Plus.value)}</td>
+            </tr>
+            <tr>
+              <td>Minus</td>
+              <td>${summary.Minus.sku}</td>
+              <td>${ccFormatNumber(summary.Minus.qty)}</td>
+              <td>${ccFormatNumber(summary.Minus.value)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Total artikel: ${ccExcelData.length}</p>
+      `;
+
+      ccShowPreviewMessage(
+        "Preview berhasil. " + ccExcelData.length +
+        " baris data ditemukan untuk Site " + selectedSite + "."
+      );
+
+      if (ccGenerateButton) {
+        ccGenerateButton.disabled = true;
+      }
+
+      if (ccGenerateMessage) {
+        ccGenerateMessage.textContent =
+          "Preview berhasil. Fitur pembuatan dokumen akan diaktifkan pada tahap berikutnya.";
+      }
+
+    } catch (error) {
+
+      console.error("Preview Cycle Count:", error);
+
+      ccExcelData = [];
+
+      ccShowPreviewMessage(error.message, true);
+
+      if (ccGenerateButton) {
+        ccGenerateButton.disabled = true;
+      }
+    }
+  });
+}
   // ==========================================
   // 10. TAMPILKAN APLIKASI SETELAH LOGIN
   // ==========================================
