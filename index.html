@@ -291,13 +291,179 @@
           </section>
         </section>
 
-        <section class="page-section placeholder-page" id="page-generate-ba">
-          <p class="eyebrow">WORKSPACE</p>
-          <h1>Generate BA</h1>
-          <p>Buat berita acara menggunakan template yang sudah disediakan.</p>
-          <div class="coming-card"><i data-lucide="file-plus-2"></i><strong>Generator BA</strong><span>BA Cycle Count, BA KPI, dan BA Salah Jual Rugi akan dibangun di tahap berikutnya.</span></div>
-        </section>
+        
+<section class="page-section" id="page-generate-ba">
 
+  <p class="eyebrow">WORKSPACE</p>
+  <h1>Generate BA</h1>
+  <p>Buat berita acara menggunakan template yang sudah disediakan.</p>
+
+  <!-- PILIH JENIS BA -->
+  <div class="generator-type-card">
+    <label for="baTypeSelect">Jenis Berita Acara</label>
+    <select id="baTypeSelect">
+      <option value="cycle_count">BA Cycle Count</option>
+      <option value="kpi" disabled>BA KPI (Segera Hadir)</option>
+      <option value="salah_jual_rugi" disabled>BA Salah Jual Rugi (Segera Hadir)</option>
+    </select>
+  </div>
+
+  <!-- WORKSPACE CYCLE COUNT -->
+  <div id="cycleCountWorkspace">
+
+    <div class="generator-section-heading">
+      <h2>BA Cycle Count</h2>
+      <p>Lengkapi informasi dan unggah data Cycle Count.</p>
+    </div>
+
+    <!-- INFORMASI BA -->
+    <div class="generator-card">
+
+      <h3>01. Informasi Berita Acara</h3>
+
+      <div class="generator-form-grid">
+
+        <div class="generator-field">
+          <label for="ccBusinessUnit">Business Unit</label>
+          <select id="ccBusinessUnit" required>
+            <option value="">Memuat Business Unit...</option>
+          </select>
+        </div>
+
+        <div class="generator-field">
+          <label for="ccSite">Site</label>
+          <input
+            type="text"
+            id="ccSite"
+            placeholder="Contoh: J717 HCIR SELMA SUN EAST BANYUWANGI"
+            required
+          >
+        </div>
+
+        <div class="generator-field">
+          <label for="ccPeriod">Periode Cycle Count</label>
+          <input
+            type="text"
+            id="ccPeriod"
+            placeholder="Contoh: Desember 2026"
+            required
+          >
+        </div>
+
+      </div>
+    </div>
+
+    <!-- UPLOAD EXCEL -->
+    <div class="generator-card">
+
+      <h3>02. Upload Data Excel</h3>
+
+      <p class="generator-help">
+        Upload file Excel hasil Cycle Count. Satu file digunakan
+        untuk satu Kode Site.
+      </p>
+
+      <div class="generator-field">
+        <label for="ccExcelFile">Pilih File Excel</label>
+        <input
+          type="file"
+          id="ccExcelFile"
+          accept=".xlsx,.xls"
+        >
+        <small>Format file: XLSX atau XLS.</small>
+      </div>
+
+      <div class="generator-form-grid">
+
+        <div class="generator-field">
+          <label for="ccWorksheet">Worksheet</label>
+          <select id="ccWorksheet" disabled>
+            <option value="">Upload Excel terlebih dahulu</option>
+          </select>
+        </div>
+
+        <div class="generator-field">
+          <label for="ccExcelRange">Range Data Excel</label>
+          <input
+            type="text"
+            id="ccExcelRange"
+            value="A1:G100"
+            placeholder="Contoh: A1:G100"
+          >
+          <small>
+            Tentukan batas cell yang akan dibaca dari Excel.
+          </small>
+        </div>
+
+      </div>
+
+      <div id="ccExcelFileInfo" class="generator-info">
+        Belum ada file Excel yang dipilih.
+      </div>
+
+      <div class="generator-actions">
+        <button
+          type="button"
+          id="ccPreviewButton"
+          disabled
+        >
+          Preview Data Excel
+        </button>
+      </div>
+
+    </div>
+
+    <!-- PREVIEW DATA -->
+    <div class="generator-card" id="ccPreviewCard" hidden>
+
+      <h3>03. Preview Data Cycle Count</h3>
+
+      <p class="generator-help">
+        Periksa data sebelum melanjutkan pembuatan Berita Acara.
+      </p>
+
+      <div id="ccPreviewMessage"></div>
+
+      <div class="cc-preview-table-wrapper">
+        <table id="ccPreviewTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="ccPreviewSummary"></div>
+
+    </div>
+
+    <!-- GENERATE -->
+    <div class="generator-card">
+
+      <h3>04. Pembuatan Berita Acara</h3>
+
+      <p class="generator-help">
+        Setelah data Excel berhasil diperiksa, proses pembuatan
+        dokumen dapat dilanjutkan.
+      </p>
+
+      <div id="ccGenerateMessage" class="generator-info">
+        Silakan upload dan preview data Excel terlebih dahulu.
+      </div>
+
+      <div class="generator-actions">
+        <button
+          type="button"
+          id="ccGenerateButton"
+          disabled
+        >
+          Generate BA Cycle Count
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
         <section class="page-section placeholder-page" id="page-external-upload">
           <p class="eyebrow">WORKSPACE</p>
           <h1>External Upload</h1>
