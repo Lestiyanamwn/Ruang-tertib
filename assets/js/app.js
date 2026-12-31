@@ -1256,6 +1256,9 @@ ccBAData = {
 
   signers: signers
 };
+console.log("CEK ITEM MINUS:", ccBAData.minusItems[0]);
+console.log("CEK ITEM PLUS:", ccBAData.plusItems[0]);
+console.log("CEK SUMMARY:", ccBAData.summary);
 
 console.log("Data BA Cycle Count tersimpan:", ccBAData);
       ccShowPreviewMessage(
