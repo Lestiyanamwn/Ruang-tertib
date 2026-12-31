@@ -896,7 +896,7 @@ if (ccPreviewButton) {
           );
         }
 
-        siteCodes.add(site);
+        siteCodes.add(site.toUpperCase());
 
         const item = {
           site: site,
@@ -922,13 +922,29 @@ if (ccPreviewButton) {
         );
       }
 
-      const selectedSite = [...siteCodes][0];
-      const inputSite = document.getElementById("ccSite");
+      
+const selectedSite = [...siteCodes][0];
 
-      if (inputSite && !inputSite.value.trim()) {
-        inputSite.value = selectedSite;
-      }
+const inputSiteCode = document
+  .getElementById("ccSiteCode");
 
+const enteredSiteCode = inputSiteCode
+  ? inputSiteCode.value.trim().toUpperCase()
+  : "";
+
+if (!enteredSiteCode) {
+  throw new Error(
+    "Kode Site wajib diisi terlebih dahulu."
+  );
+}
+
+if (enteredSiteCode !== selectedSite) {
+  throw new Error(
+    "Kode Site pada form (" + enteredSiteCode +
+    ") tidak sesuai dengan KODE SITE pada Excel (" +
+    selectedSite + "). Periksa kembali data yang dipilih."
+  );
+}
       // Header tabel preview
       const tableHead = ccPreviewTable.querySelector("thead");
       const tableBody = ccPreviewTable.querySelector("tbody");
