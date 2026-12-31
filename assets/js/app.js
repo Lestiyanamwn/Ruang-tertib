@@ -838,25 +838,6 @@ function ccShowPreviewMessage(message, isError = false) {
   ccPreviewMessage.textContent = message;
   ccPreviewMessage.style.color = isError ? "#b42318" : "#276749";
 }
-
-if (ccPreviewButton) {
-  ccPreviewButton.addEventListener("click", function () {
-
-    ccPreviewCard.hidden = false;
-    ccPreviewTable.querySelector("thead").innerHTML = "";
-    ccPreviewTable.querySelector("tbody").innerHTML = "";
-    ccPreviewSummary.innerHTML = "";
-
-    ccExcelData = [];
-
-    if (!ccWorkbook || !ccSelectedWorksheet) {
-      ccShowPreviewMessage(
-        "Silakan pilih file dan worksheet terlebih dahulu.",
-        true
-      );
-      return;
-    }
-
 /* ==========================================
    CYCLE COUNT - INFORMASI PENANDATANGAN
 ========================================== */
@@ -878,7 +859,23 @@ function ccGetLocalDate() {
 if (ccBaDate && !ccBaDate.value) {
   ccBaDate.value = ccGetLocalDate();
 }
+if (ccPreviewButton) {
+  ccPreviewButton.addEventListener("click", function () {
 
+    ccPreviewCard.hidden = false;
+    ccPreviewTable.querySelector("thead").innerHTML = "";
+    ccPreviewTable.querySelector("tbody").innerHTML = "";
+    ccPreviewSummary.innerHTML = "";
+
+    ccExcelData = [];
+
+    if (!ccWorkbook || !ccSelectedWorksheet) {
+      ccShowPreviewMessage(
+        "Silakan pilih file dan worksheet terlebih dahulu.",
+        true
+      );
+      return;
+    }
 // Membuat input penandatangan secara dinamis
 function ccRenderSignerFields() {
   if (!ccSignerFields || !ccSignerCount) return;
