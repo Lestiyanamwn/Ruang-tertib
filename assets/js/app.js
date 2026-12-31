@@ -567,6 +567,52 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
   }
+  
+// ==========================================
+// LOAD BUSINESS UNIT UNTUK GENERATE BA
+// ==========================================
+async function loadCycleCountBusinessUnits() {
+  const select = document.getElementById('ccBusinessUnit');
+
+  if (!select) return;
+
+  select.innerHTML = '<option value="">Memuat Business Unit...</option>';
+  select.disabled = true;
+
+  try {
+    const { data, error } = await window.rtSupabase
+      .from('business_units')
+      .select('id, name')
+      .eq('is_active', true)
+      .order('name', { ascending: true });
+
+    if (error) throw error;
+
+    select.innerHTML = '<option value="">Pilih Business Unit</option>';
+
+    if (!data || data.length === 0) {
+      select.innerHTML = '<option value="">Belum ada Business Unit aktif</option>';
+      return;
+    }
+
+    data.forEach(function (bu) {
+      const option = document.createElement('option');
+      option.value = bu.id;
+      option.textContent = bu.name;
+      select.appendChild(option);
+    });
+
+    select.disabled = false;
+
+  } catch (error) {
+    console.error('Gagal memuat Business Unit:', error);
+
+    select.innerHTML =
+      '<option value="">Gagal memuat Business Unit</option>';
+
+    select.disabled = false;
+  }
+}
   // ==========================================
   // 10. TAMPILKAN APLIKASI SETELAH LOGIN
   // ==========================================
@@ -576,12 +622,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
 
       const profile = await loadUserProfile(user);
-
+      
       const allowedPages = applyRolePermissions(profile.role);
 
       setupUserInfo(user, profile);
       await loadCycleCountTemplate(profile.role, user.id);
-
+      await loadCycleCountBusinessUnits();
       loginScreen.style.display = "none";
 
       loginScreen.style.display = "none";
