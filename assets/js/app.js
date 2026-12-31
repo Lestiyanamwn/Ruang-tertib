@@ -613,6 +613,100 @@ async function loadCycleCountBusinessUnits() {
     select.disabled = false;
   }
 }
+
+/* ==========================================
+   CYCLE COUNT - EXCEL UPLOAD
+========================================== */
+
+let ccWorkbook = null;
+let ccExcelData = [];
+let ccSelectedWorksheet = "";
+
+const ccExcelFileInput = document.getElementById("ccExcelFile");
+const ccWorksheetSelect = document.getElementById("ccWorksheet");
+const ccExcelFileInfo = document.getElementById("ccExcelFileInfo");
+const ccPreviewButton = document.getElementById("ccPreviewButton");
+
+// Ketika file Excel dipilih
+if (ccExcelFileInput) {
+  ccExcelFileInput.addEventListener("change", async function () {
+    const file = this.files[0];
+
+    ccWorkbook = null;
+    ccExcelData = [];
+    ccSelectedWorksheet = "";
+
+    ccWorksheetSelect.innerHTML =
+      '<option value="">Memuat worksheet...</option>';
+    ccWorksheetSelect.disabled = true;
+    ccPreviewButton.disabled = true;
+
+    if (!file) {
+      ccExcelFileInfo.textContent =
+        "Belum ada file Excel yang dipilih.";
+      return;
+    }
+
+    if (!window.XLSX) {
+      ccExcelFileInfo.textContent =
+        "Library Excel belum berhasil dimuat. Refresh halaman.";
+      return;
+    }
+
+    try {
+      const buffer = await file.arrayBuffer();
+
+      ccWorkbook = XLSX.read(buffer, {
+        type: "array"
+      });
+
+      ccWorksheetSelect.innerHTML =
+        '<option value="">Pilih Worksheet</option>';
+
+      ccWorkbook.SheetNames.forEach(function (sheetName) {
+        const option = document.createElement("option");
+        option.value = sheetName;
+        option.textContent = sheetName;
+        ccWorksheetSelect.appendChild(option);
+      });
+
+      ccWorksheetSelect.disabled = false;
+
+      ccExcelFileInfo.textContent =
+        "File berhasil dibaca: " + file.name +
+        " (" + ccWorkbook.SheetNames.length +
+        " worksheet ditemukan).";
+
+      if (ccWorkbook.SheetNames.length === 1) {
+        ccWorksheetSelect.value = ccWorkbook.SheetNames[0];
+        ccWorksheetSelect.dispatchEvent(
+          new Event("change")
+        );
+      }
+
+    } catch (error) {
+      console.error("Gagal membaca Excel:", error);
+
+      ccExcelFileInfo.textContent =
+        "Gagal membaca file Excel. Pastikan file tidak rusak.";
+    }
+  });
+}
+
+// Ketika worksheet dipilih
+if (ccWorksheetSelect) {
+  ccWorksheetSelect.addEventListener("change", function () {
+    ccSelectedWorksheet = this.value;
+
+    ccPreviewButton.disabled =
+      !ccWorkbook || !ccSelectedWorksheet;
+
+    ccExcelData = [];
+
+    const previewCard = document.getElementById("ccPreviewCard");
+    if (previewCard) previewCard.hidden = true;
+  });
+}
   // ==========================================
   // 10. TAMPILKAN APLIKASI SETELAH LOGIN
   // ==========================================
