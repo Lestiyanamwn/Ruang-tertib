@@ -857,6 +857,99 @@ if (ccPreviewButton) {
       return;
     }
 
+/* ==========================================
+   CYCLE COUNT - INFORMASI PENANDATANGAN
+========================================== */
+
+const ccSignerCount = document.getElementById("ccSignerCount");
+const ccSignerFields = document.getElementById("ccSignerFields");
+const ccBaDate = document.getElementById("ccBaDate");
+
+// Isi tanggal hari ini menggunakan waktu lokal
+function ccGetLocalDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+if (ccBaDate && !ccBaDate.value) {
+  ccBaDate.value = ccGetLocalDate();
+}
+
+// Membuat input penandatangan secara dinamis
+function ccRenderSignerFields() {
+  if (!ccSignerFields || !ccSignerCount) return;
+
+  const count = Number(ccSignerCount.value);
+
+  ccSignerFields.innerHTML = "";
+
+  for (let i = 1; i <= count; i++) {
+
+    const card = document.createElement("div");
+    card.className = "cc-signer-item";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "Penandatangan " + i;
+
+    const grid = document.createElement("div");
+    grid.className = "generator-form-grid";
+
+    // Input nama
+    const nameField = document.createElement("div");
+    nameField.className = "generator-field";
+
+    const nameLabel = document.createElement("label");
+    nameLabel.textContent = "Nama dan NIK";
+    nameLabel.htmlFor = "ccSignerName" + i;
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.id = "ccSignerName" + i;
+    nameInput.placeholder = "Contoh: Nama Lengkap - 123456";
+    nameInput.required = true;
+
+    nameField.appendChild(nameLabel);
+    nameField.appendChild(nameInput);
+
+    // Input jabatan
+    const positionField = document.createElement("div");
+    positionField.className = "generator-field";
+
+    const positionLabel = document.createElement("label");
+    positionLabel.textContent = "Jabatan";
+    positionLabel.htmlFor = "ccSignerPosition" + i;
+
+    const positionInput = document.createElement("input");
+    positionInput.type = "text";
+    positionInput.id = "ccSignerPosition" + i;
+    positionInput.placeholder = "Contoh: Store Manager";
+    positionInput.required = true;
+
+    positionField.appendChild(positionLabel);
+    positionField.appendChild(positionInput);
+
+    grid.appendChild(nameField);
+    grid.appendChild(positionField);
+
+    card.appendChild(heading);
+    card.appendChild(grid);
+
+    ccSignerFields.appendChild(card);
+  }
+}
+
+// Ketika jumlah penandatangan berubah
+if (ccSignerCount) {
+  ccSignerCount.addEventListener("change", ccRenderSignerFields);
+}
+
+// Tampilkan default 3 penandatangan
+ccRenderSignerFields();
+
     const rangeText = ccExcelRangeInput.value.trim();
 
     if (!/^[A-Z]+\d+:[A-Z]+\d+$/i.test(rangeText)) {
